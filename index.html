@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electricity Bill Calculator - Tata Power-DDL</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <div id="page1" class="page active">
+            <header class="header">
+                <div class="container header-content">
+                    <div class="header-left">
+                        <img src="logo.png" alt="Tata Power-DDL Logo" class="logo">
+                        <div class="header-titles">
+                            <h1>Tata Power-DDL</h1>
+                            <p>Electricity Bill Calculator</p>
+                        </div>
+                    </div>
+                    <button class="admin-login-btn" id="adminLoginBtn" title="Management Login">
+                        🔐 Admin
+                    </button>
+                </div>
+            </header>
+
+            <main class="main">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Enter Your Details</h2>
+                        <p>Fill in the information below to calculate your electricity bill</p>
+                    </div>
+                    
+                    <form class="form" id="calculatorForm">
+                        <div class="form-group">
+                            <label for="consumerCategory" class="required">Consumer Category</label>
+                            <select id="consumerCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Domestic">Domestic</option>
+                                <option value="Non-Domestic">Non-Domestic</option>
+                                <option value="Industrial">Industrial</option>
+                                <option value="Agriculture">Agriculture</option>
+                                <option value="Mushroom">Mushroom</option>
+                                <option value="E-Vehicle">E-Vehicle</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sanctionedLoad" class="required">
+                                Sanctioned Load <span id="loadUnit">(kW)</span>
+                            </label>
+                            <input type="text" id="sanctionedLoad" min="0" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="billingMonth" class="required">Billing Month</label>
+                            <input type="month" id="billingMonth" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="unitsConsumed" class="required">
+                                Units Consumed <span id="unitsUnit">(kWh)</span>
+                            </label>
+                            <input type="text" id="unitsConsumed" min="0" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        </div>
+                        <div class="error-message" id="error-message"></div>
+
+                        <button type="submit" class="btn btn-primary btn-large" id="calculateBtn">
+                            Calculate Bill
+                        </button>
+                    </form>
+                </div>
+            </main>
+
+            <footer class="disclaimer">
+                <div class="container">
+                    <p>Disclaimer: This is an estimated bill calculation based on current tariff rates. Actual bill amounts may vary due to various factors including meter readings, additional charges, and tariff revisions. Please refer to your official electricity bill for exact amounts. This calculator is for estimation purposes only.</p>
+                </div>
+            </footer>
+        </div>
+
+        <div id="page2" class="page">
+            <header class="header">
+                <div class="container header-content">
+                    <div class="header-left">
+                        <img src="logo.png" alt="Tata Power-DDL Logo" class="logo">
+                        <div class="header-titles">
+                            <h1>Tata Power-DDL</h1>
+                            <p>Bill Calculation Result</p>
+                        </div>
+                    </div>
+                    <button class="admin-login-btn" id="adminLoginBtn2" title="Management Login">
+                        🔐 Admin
+                    </button>
+                </div>
+            </header>
+
+            <main class="main">
+                <div class="card">
+                    <div class="result-header">
+                        <div class="total-display">
+                            <p class="total-label">Total Estimated Bill</p>
+                            <h2 class="total-value" id="totalAmount">₹0.00</h2>
+                        </div>
+                    </div>
+
+                    <div class="result-actions">
+                        <button class="btn btn-outline" id="toggleBreakdown">
+                            View Bill Breakdown
+                        </button>
+                         <button class="btn btn-primary" id="recalculateBtn">Recalculate</button>
+                    </div>
+
+                    <div class="bill-breakdown" id="billBreakdown">
+                        <div class="breakdown-header">
+                            <h3>Detailed Bill Breakdown</h3>
+                        </div>
+                        <div class="breakdown-content">
+                            <div id="noData-message" style="display: none;">
+                                <p>There is no data to show the breakdown of the electricity bill!</p>
+                            </div>
+                            <details class="breakdown-section">
+                                <summary class="breakdown-summary">
+                                    <div class="summary-title-wrapper">
+                                        <span class="breakdown-title">Fixed Charges</span>
+                                        <span class="info-icon" data-tooltip="MDI ≤ Sanctioned Load" tabindex="0">i</span>
+                                    </div>
+                                    <span class="breakdown-amount" id="fixedChargesAmount">₹0.00</span>
+                                </summary>
+                                <div class="breakdown-details">
+                                    <div class="formula-display" id="fixedChargesFormula"></div>
+                                </div>
+                            </details>
+
+                            <details class="breakdown-section">
+                                <summary class="breakdown-summary">
+                                    <span class="breakdown-title">Energy Charges</span>
+                                    <span class="breakdown-amount" id="energyChargesAmount">₹0.00</span>
+                                </summary>
+                                <div class="breakdown-details">
+                                    <div class="formula-display" id="energyChargesFormula"></div>
+                                    <div class="slab-breakdown" id="energySlabBreakdown"></div>
+                                </div>
+                            </details>
+
+                            <details class="breakdown-section">
+                                <summary class="breakdown-summary">
+                                    <span class="breakdown-title">P.T.C (<span id="ptcRateLabel">7</span>%)</span>
+                                    <span class="breakdown-amount" id="ptcAmount">₹0.00</span>
+                                </summary>
+                                <div class="breakdown-details">
+                                    <div class="formula-display" id="ptcFormula"></div>
+                                </div>
+                            </details>
+
+                            <details class="breakdown-section">
+                                <summary class="breakdown-summary">
+                                    <span class="breakdown-title">PPAC (<span id="ppacRateLabel">7.36</span>%)</span>
+                                    <span class="breakdown-amount" id="ppacAmount">₹0.00</span>
+                                </summary>
+                                <div class="breakdown-details">
+                                    <div class="formula-display" id="ppacFormula"></div>
+                                    <div class="subdivision-list">
+                                        <div class="subdivision-item">
+                                            <span class="bullet">•</span>
+                                            <span class="subdivision-label">F.C Component:</span>
+                                            <span class="subdivision-amount" id="ppac_FC">₹0.00</span>
+                                        </div>
+                                        <div class="subdivision-item">
+                                            <span class="bullet">•</span>
+                                            <span class="subdivision-label">E.C Component:</span>
+                                            <span class="subdivision-amount" id="ppac_EC">₹0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <details class="breakdown-section">
+                                <summary class="breakdown-summary">
+                                    <span class="breakdown-title">Surcharge (<span id="surchargeRateLabel">8</span>%)</span>
+                                    <span class="breakdown-amount" id="surchargeAmount">₹0.00</span>
+                                </summary>
+                                <div class="breakdown-details">
+                                    <div class="formula-display" id="surchargeFormula"></div>
+                                    <div class="subdivision-list">
+                                        <div class="subdivision-item">
+                                            <span class="bullet">•</span>
+                                            <span class="subdivision-label">F.C Component:</span>
+                                            <span class="subdivision-amount" id="surcharge_FC">₹0.00</span>
+                                        </div>
+                                        <div class="subdivision-item">
+                                            <span class="bullet">•</span>
+                                            <span class="subdivision-label">E.C Component:</span>
+                                            <span class="subdivision-amount" id="surcharge_EC">₹0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <details class="breakdown-section">
+                                <summary class="breakdown-summary">
+                                    <span class="breakdown-title">E.Tax (<span id="etaxRateLabel">5</span>%)</span>
+                                    <span class="breakdown-amount" id="etaxAmount">₹0.00</span>
+                                </summary>
+                                <div class="breakdown-details">
+                                    <div class="formula-display" id="etaxFormula"></div>
+                                    <div class="subdivision-list">
+                                        <div class="subdivision-item">
+                                            <span class="bullet">•</span>
+                                            <span class="subdivision-label">Energy Charges Component:</span>
+                                            <span class="subdivision-amount" id="etax_EnergyComponent">₹0.00</span>
+                                        </div>
+                                        <div class="subdivision-item">
+                                            <span class="bullet">•</span>
+                                            <span class="subdivision-label">PPAC Energy Component:</span>
+                                            <span class="subdivision-amount" id="etax_PPAC_EC_Component">₹0.00</span>
+                                        </div>
+                                        <div class="subdivision-item">
+                                            <span class="bullet">•</span>
+                                            <span class="subdivision-label">Surcharge Energy Component:</span>
+                                            <span class="subdivision-amount" id="etax_Surcharge_EC_Component">₹0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <div id="subsidySection" class="subsidy-section" style="display: none;">
+                                <details class="breakdown-section subsidy">
+                                    <summary class="breakdown-summary">
+                                        <span class="breakdown-title">Delhi Govt. Subsidy</span>
+                                        <span class="breakdown-amount" id="subsidyAmount">-₹0.00</span>
+                                    </summary>
+                                    <div class="breakdown-details">
+                                        <div class="formula-display" id="subsidyFormula"></div>
+                                    </div>
+                                </details>
+                            </div>
+
+                            <div class="breakdown-total">
+                                <div class="total-row">
+                                    <span class="total-label">Total Payable Amount</span>
+                                    <span class="total-amount" id="finalTotalAmount">₹0.00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </main>
+            <footer class="disclaimer">
+                <div class="container">
+                    <p>Disclaimer: This is an estimated bill calculation based on current tariff rates. Actual bill amounts may vary due to various factors including meter readings, additional charges, and tariff revisions. Please refer to your official electricity bill for exact amounts. This calculator is for estimation purposes only.</p>
+                </div>
+            </footer>
+        </div>
+
+        <div id="adminOverlay" class="admin-overlay hidden">
+            <div id="adminLogin" class="admin-login-screen">
+                <div class="admin-login-card">
+                    <div class="admin-login-header">
+                        <h2>Management Login</h2>
+                        <p>Tata Power-DDL Administrative Access</p>
+                    </div>
+                    <form class="admin-login-form" id="adminLoginForm">
+                        <div class="form-group">
+                            <label for="adminUsername" class="required">Username</label>
+                            <select id="adminUsername" required>
+                                <option value="">Select your username</option>
+                                <option value="swati.jain">swati.jain</option>
+                                <option value="rakesh.kumar">rakesh.kumar</option>
+                                <option value="priya.sharma">priya.sharma</option>
+                                <option value="amit.singh">amit.singh</option>
+                                <option value="neha.gupta">neha.gupta</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminPassword" class="required">Password</label>
+                            <input type="password" id="adminPassword" placeholder="Enter your password" required>
+                        </div>
+                        <div class="admin-login-actions">
+                            <button type="submit" class="btn btn-primary btn-large">Access Dashboard</button>
+                            <button type="button" class="btn btn-secondary" id="closeAdminLogin">Cancel</button>
+                        </div>
+                    </form>
+                    <div class="admin-demo-info">
+                        <p><strong>Demo Password:</strong> admin123 (for all users)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminDashboard" class="admin-dashboard hidden">
+                <div class="admin-dashboard-header">
+                    <div class="admin-header-content">
+                        <div class="admin-header-left">
+                            <h2>Management Dashboard</h2>
+                            <p>Welcome, <span id="currentAdminName">Admin</span></p>
+                        </div>
+                        <div class="admin-header-right">
+                            <button class="btn btn-secondary" id="closeAdminDashboard">Close Dashboard</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-nav">
+                    <button class="admin-nav-tab active" data-tab="analytics">📊 Usage Analytics</button>
+                    <button class="admin-nav-tab" data-tab="tariffs">⚙️ Tariff Management</button>
+                    <button class="admin-nav-tab" data-tab="changelog">📝 Change Log</button>
+                </div>
+
+                <div class="admin-content">
+                    <div id="admin-analytics" class="admin-tab-content active">
+                        <div class="admin-section-header">
+                            <h3>📊 Usage Analytics</h3>
+                            <p>Monitor calculator usage and user engagement</p>
+                        </div>
+
+                        <div class="admin-metrics-grid" id="adminMetricsGrid">
+                            <div class="admin-metric-card total">
+                                <div class="admin-metric-info">
+                                    <h4>Total Calculations</h4>
+                                    <div class="admin-metric-value" id="adminTotalClicks">1,247</div>
+                                    <p>All time usage</p>
+                                </div>
+                            </div>
+                            
+                            <div class="admin-metric-card today">
+                                <div class="admin-metric-info">
+                                    <h4>Today's Usage</h4>
+                                    <div class="admin-metric-value" id="adminTodayClicks">23</div>
+                                    <p>Calculations today</p>
+                                </div>
+                            </div>
+                            
+                            <div class="admin-metric-card weekly">
+                                <div class="admin-metric-info">
+                                    <h4>This Week</h4>
+                                    <div class="admin-metric-value" id="adminWeeklyClicks">156</div>
+                                    <p>Weekly calculations</p>
+                                </div>
+                            </div>
+                            
+                            <div class="admin-metric-card monthly">
+                                <div class="admin-metric-info">
+                                    <h4>This Month</h4>
+                                    <div class="admin-metric-value" id="adminMonthlyClicks">1,247</div>
+                                    <p>Monthly calculations</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-data" id="analytics-no-data" style="display: none;">
+                            <p>No usage analytics available at this time.</p>
+                        </div>
+                        <div class="admin-actions">
+                            <h4>Export Analytics</h4>
+                            <div class="admin-action-buttons">
+                                <button class="btn btn-primary" id="exportAnalytics">📊 Download Report</button>
+                                <button class="btn btn-secondary" id="refreshAnalytics">🔄 Refresh Data</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="admin-tariffs" class="admin-tab-content">
+                        <div class="admin-section-header">
+                            <h3>⚙️ Tariff Management</h3>
+                            <p>Update tariff rates with management approval</p>
+                        </div>
+
+                        <div class="admin-tariff-selector">
+                            <label for="adminCategorySelect" class="required">Select Consumer Category</label>
+                            <select id="adminCategorySelect">
+                                <option value="Domestic">🏠 Domestic</option>
+                                <option value="Non-Domestic">🏢 Non-Domestic</option>
+                                <option value="Industrial">🏭 Industrial</option>
+                                <option value="Agriculture">🌾 Agriculture</option>
+                                <option value="Mushroom">🍄 Mushroom</option>
+                                <option value="E-Vehicle"> E-Vehicle</option>
+                            </select>
+                        </div>
+
+                        <div class="admin-tariff-form" id="adminTariffForm">
+                            <div class="no-data" id="tariffs-no-data" style="display: none;">
+                                <p>No tariff rates found for this category.</p>
+                            </div>
+                        </div>
+
+                        <div class="admin-actions">
+                            <div class="admin-action-buttons">
+                                <button class="btn btn-primary" id="saveTariffs">💾 Save Changes</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="admin-changelog" class="admin-tab-content">
+                        <div class="admin-section-header">
+                            <h3>📝 Change Log</h3>
+                            <p>Track all tariff modifications and updates</p>
+                        </div>
+
+                        <div class="admin-changelog-list" id="adminChangelogList">
+                            <div class="no-data" id="changelog-no-data" style="display: none;">
+                                <p>No changelog records found.</p>
+                            </div>
+                        </div>
+
+                        <div class="admin-actions">
+                            <div class="admin-action-buttons">
+                                <button class="btn btn-primary" id="exportChangelog">📊 Export Change Log</button>
+                                <button class="btn btn-secondary" id="clearChangelog">🗑️ Clear History</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="previewModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>👁️ Preview Tariff Impact</h3>
+                    <button class="modal-close" id="closePreview">×</button>
+                </div>
+                <div class="modal-body" id="previewContent">
+                    </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" id="confirmSave">✅ Apply Changes</button>
+                    <button class="btn btn-secondary" id="cancelSave">❌ Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="notification" class="notification hidden">
+            <div class="notification-content">
+                <span id="notificationText"></span>
+                <button class="notification-close" id="closeNotification">×</button>
+            </div>
+        </div>
+
+        <div id="disclaimerModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Disclaimer</h3>
+                </div>
+                <div class="modal-body">
+                    <p>This is an estimated bill calculation based on current tariff rates. Actual bill amounts may vary due to various factors including meter readings, additional charges, and tariff revisions. Please refer to your official electricity bill for exact amounts. This calculator is for estimation purposes only.</p>
+                </div>
+                <div class="modal-footer" style="flex-direction: column; align-items: flex-start;">
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="agreeCheckbox">
+                        <label for="agreeCheckbox">I have read and agree to the terms.</label>
+                    </div>
+                    <button class="btn btn-primary" id="proceedBtn" disabled>Proceed</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
